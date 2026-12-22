@@ -25,19 +25,39 @@ def sumList : List ℕ → ℕ
 theorem step_sum : ∀ xs : List ℕ,
     sumList (step xs) = sumList xs + 2 * (xs.length / 2)
   | [] => by simp [step, sumList]
-  | [a] => by simp [step, sumList]; omega
+  | [a] => by simp [step, sumList]
   | a :: b :: rest => by
       have h := step_sum rest
       simp only [step, sumList, List.length_cons]
-      omega
+      rw [h, Nat.add_assoc, Nat.add_assoc]
+      have hd : (rest.length + 1 + 1) / 2 = rest.length / 2 + 1 := by omega
+      rw [hd, Nat.mul_add, Nat.mul_one]
+      simp only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
 
 /-- naive 界（系数 5）与 corrected 界（系数 2 倍 S）恒真
     —— Claim A 的 audit 反例不存在，Claim B 成立。 -/
+theorem two_mul_div_two_le (n : ℕ) : 2 * (n / 2) ≤ n := by
+  rw [Nat.mul_comm]
+  exact Nat.div_mul_le_self n 2
+
+theorem le_mul_two (n : ℕ) : n ≤ 2 * n := by
+  rw [Nat.mul_comm]
+  exact Nat.le_mul_of_pos_right _ (by decide)
+
+theorem le_mul_five (n : ℕ) : n ≤ 5 * n := by
+  rw [Nat.mul_comm]
+  exact Nat.le_mul_of_pos_right _ (by decide)
+
 theorem corollaries (xs : List ℕ) :
     sumList (step xs) ≤ sumList xs + 5 * xs.length
     ∧ sumList (step xs) ≤ 2 * sumList xs + 5 * xs.length := by
   have h := step_sum xs
-  constructor <;> omega
+  rw [h]
+  refine And.intro ?_ ?_
+  · exact Nat.le_trans (Nat.add_le_add (Nat.le_refl _) (two_mul_div_two_le xs.length))
+      (Nat.add_le_add (Nat.le_refl _) (le_mul_five xs.length))
+  · exact Nat.le_trans (Nat.add_le_add (Nat.le_refl _) (two_mul_div_two_le xs.length))
+      (Nat.add_le_add (le_mul_two (sumList xs)) (le_mul_five xs.length))
 
 /-- 精确界不可再收紧：等式本身即上确界（引理 1 为等式）。 -/
 theorem exact_bound (xs : List ℕ) :
