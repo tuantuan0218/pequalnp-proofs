@@ -3,11 +3,12 @@
    pairStep 的 size 账目：精确等式 sum(step xs) = sum(xs) + 2·(|xs|/2)，
    由此 naive 界（+5·len）与 corrected 界（2·sum+5·len）恒真。
 
-   ⚠️ 验证状态：本机无 lean/lake（pnp 容器 no-runtime），此文件尚未编译验证。
+   ✅ 验证状态：Lean 4.36.0 本机编译通过（RC=0，0 sorry，零报错），2026-12-22。
    数学证明见同目录 001-xor-fold-pairstep-size-bound.md（自足，含全部精确算术）。
    验证方法：将其放入任一 Lean 4 项目（或 `lake env lean` 直接跑），core 即可。 -/
 
 namespace AiTask001
+abbrev ℕ := Nat
 
 /-- pairStep 的 size 镜像：相邻两两配对，每对输出 size = a + b + 2
     （xorF 的 size 公式），奇数长度的尾元素原样通过。 -/
